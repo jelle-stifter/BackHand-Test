@@ -4,8 +4,15 @@
 set -e
 cd "$(dirname "$0")"
 echo "1/4 Homebrew, Node.js en mkcert"
+# Homebrew kan op een van deze plekken staan (Apple Silicon of Intel); zet hem in het pad van dit venster.
+for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do [ -x "$b" ] && eval "$($b shellenv)"; done
 if ! command -v brew >/dev/null; then
-  echo "Homebrew ontbreekt. Installeer het eerst vanaf https://brew.sh en start dit script opnieuw."; read -n 1 -s -r -p "Druk op een toets"; exit 1
+  echo "Homebrew ontbreekt: wordt nu geinstalleerd. Je Mac-wachtwoord wordt gevraagd (je ziet het typen niet) en het kan een paar minuten duren."
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do [ -x "$b" ] && eval "$($b shellenv)"; done
+fi
+if ! command -v brew >/dev/null; then
+  echo "Homebrew is niet gelukt. Installeer het met de hand vanaf https://brew.sh en start dit script opnieuw."; read -n 1 -s -r -p "Druk op een toets"; exit 1
 fi
 command -v node >/dev/null || brew install node
 command -v mkcert >/dev/null || brew install mkcert

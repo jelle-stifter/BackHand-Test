@@ -3,7 +3,7 @@ BACKHAND OP EEN MACBOOK + IPAD (tweede scherm)
 
 EENMALIG OP DE MAC (met internet)
 1. Zet deze map op de Mac (de zip van AirDrop/USB staat al uitgepakt als een map). Zet hem op een vaste plek, bv. in Documenten.
-2. Eerst Homebrew installeren als je dat nog niet hebt: ga naar https://brew.sh en plak het commando in Terminal.
+2. Homebrew, Node en mkcert hoef je NIET zelf te installeren: het setup-script doet dat (Mac-wachtwoord nodig, duurt een paar minuten).
 3. Open Terminal, typ:  cd   (met spatie), sleep de map in het Terminal-venster, druk Enter. Typ dan:
        xattr -dr com.apple.quarantine .
        chmod +x *.command

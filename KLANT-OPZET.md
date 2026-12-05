@@ -2,7 +2,7 @@
 
 ## Eenmalig op de pc (Windows, met internet)
 1. Download deze repo (Code > Download ZIP) en pak hem uit, of `git clone`.
-2. Klik met de rechtermuisknop op `setup-klant.ps1` > **Met PowerShell uitvoeren**. Liefst als beheerder (voor de firewall).
+2. Rechtermuisknop op **`setup-klant.bat`** > **Als administrator uitvoeren** (dubbelklikken kan ook, maar dan wordt de firewall niet gezet).
    Het script installeert Node.js en mkcert (via winget), maakt het certificaat en zet poort 8443 open.
    Op het bureaublad komt `rootCA-voor-iPad.pem`.
 

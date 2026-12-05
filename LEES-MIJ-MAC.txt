@@ -5,9 +5,12 @@ EENMALIG OP DE MAC (met internet)
 1. Zet deze map op de Mac (de zip van AirDrop/USB staat al uitgepakt als een map). Zet hem op een vaste plek, bv. in Documenten.
 2. Eerst Homebrew installeren als je dat nog niet hebt: ga naar https://brew.sh en plak het commando in Terminal.
 3. Open Terminal, typ:  cd   (met spatie), sleep de map in het Terminal-venster, druk Enter. Typ dan:
+       xattr -dr com.apple.quarantine .
        chmod +x *.command
-   (dat maakt de scripts startbaar)
-4. Dubbelklik "setup-klant-mac.command". Blokkeert de Mac het? Rechtermuisknop > Open > Open.
+   (de eerste regel haalt de melding "Apple kan niet controleren op malware" weg, de tweede maakt de scripts startbaar)
+4. Start het script vanuit Terminal (niet dubbelklikken, dat blokkeert macOS soms toch):
+       ./setup-klant-mac.command
+   Dubbelklikken mag ook; blokkeert de Mac het? Instellingen > Privacy en beveiliging > onderaan "Toch openen".
    Het script installeert Node en mkcert, maakt het certificaat en zet "rootCA-voor-iPad.pem" op het bureaublad.
 
 EENMALIG OP DE IPAD
@@ -17,7 +20,7 @@ EENMALIG OP DE IPAD
 
 BIJ ELKE WEDSTRIJD
 1. Mac en iPad op hetzelfde wifi (geen gastennetwerk; hotspot van je telefoon werkt altijd).
-2. Dubbelklik "Start-alles-mac.command". Kies "Sta toe" als de Mac vraagt om inkomende verbindingen voor node.
+2. Start in Terminal  ./Start-alles-mac.command  (of dubbelklik "Start-alles-mac.command"). Kies "Sta toe" als de Mac vraagt om inkomende verbindingen voor node.
    De app opent op http://localhost:4173. Laat het Terminal-venster open.
 3. In het Terminal-venster staan adressen. Open op de iPad in Safari:  https://<macnaam>.local:8443/ipad
    (de naam van je Mac staat in Systeeminstellingen > Algemeen > Info; of gebruik het adres met cijfers uit het venster).

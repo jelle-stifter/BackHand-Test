@@ -1,0 +1,35 @@
+BACKHAND OP EEN MACBOOK + IPAD (tweede scherm)
+==============================================
+
+EENMALIG OP DE MAC (met internet)
+1. Zet deze map op de Mac (de zip van AirDrop/USB staat al uitgepakt als een map). Zet hem op een vaste plek, bv. in Documenten.
+2. Eerst Homebrew installeren als je dat nog niet hebt: ga naar https://brew.sh en plak het commando in Terminal.
+3. Open Terminal, typ:  cd   (met spatie), sleep de map in het Terminal-venster, druk Enter. Typ dan:
+       chmod +x *.command
+   (dat maakt de scripts startbaar)
+4. Dubbelklik "setup-klant-mac.command". Blokkeert de Mac het? Rechtermuisknop > Open > Open.
+   Het script installeert Node en mkcert, maakt het certificaat en zet "rootCA-voor-iPad.pem" op het bureaublad.
+
+EENMALIG OP DE IPAD
+1. Stuur "rootCA-voor-iPad.pem" van het bureaublad met AirDrop naar de iPad. Tik op het bestand > Toestaan.
+2. Instellingen > bovenaan "Profiel gedownload" > Installeer > code invoeren.
+3. Instellingen > Algemeen > Info > Certificaatvertrouwen > zet de schakelaar AAN voor het mkcert-certificaat.
+
+BIJ ELKE WEDSTRIJD
+1. Mac en iPad op hetzelfde wifi (geen gastennetwerk; hotspot van je telefoon werkt altijd).
+2. Dubbelklik "Start-alles-mac.command". Kies "Sta toe" als de Mac vraagt om inkomende verbindingen voor node.
+   De app opent op http://localhost:4173. Laat het Terminal-venster open.
+3. In het Terminal-venster staan adressen. Open op de iPad in Safari:  https://<macnaam>.local:8443/ipad
+   (de naam van je Mac staat in Systeeminstellingen > Algemeen > Info; of gebruik het adres met cijfers uit het venster).
+   Je ziet "Wachten op een goal..." en een groene balk.
+4. Tip: Safari > Delen > "Zet op beginscherm", dan opent het scherm zonder adresbalk.
+5. In de app: open de wedstrijd (Live). Onder "Ongedaan maken" staat "Tweede scherm: verbonden".
+   Registreer een schot: het formulier verschijnt op de iPad. Vul in en tik Opslaan of Later invullen.
+
+PROBLEMEN
+- iPad-pagina opent niet: zelfde wifi? Probeer het adres met cijfers. Mac-firewall: sta node toe.
+- Certificaatwaarschuwing in Safari: stap 3 bij "Eenmalig op de iPad" is niet gedaan.
+- Ander netwerk of ander IP: draai setup-klant-mac.command opnieuw (de iPad hoeft niets opnieuw).
+- Python 3 nodig voor de app-server: staat op recente Macs; anders  brew install python
+- Zonder tweede scherm werkt de app ook: zet het knopje "Tweede scherm" uit.
+- Deze Mac-scripts zijn niet getest op een echte Mac. Staat er een fout? Lees het Terminal-venster.

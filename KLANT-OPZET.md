@@ -24,3 +24,8 @@
 - Certificaatwaarschuwing in Safari: stap "Certificaatvertrouwen" op de iPad is niet gedaan.
 - Wisselt het IP van de pc (ander netwerk)? Draai `setup-klant.ps1` opnieuw (de iPad hoeft dan niets opnieuw).
 - De app werkt ook zonder tweede scherm: zet het knopje "Tweede scherm" uit als de server niet draait.
+
+## Op een Mac (niet getest)
+Eenmalig: dubbelklik `setup-klant-mac.command` (heeft Homebrew nodig). Bij elke wedstrijd: `Start-alles-mac.command`.
+Het certificaat (`~/Desktop/rootCA-voor-iPad.pem`) zet je met AirDrop op de iPad; verder zijn de iPad-stappen gelijk. Kies 'Sta toe' als de Mac vraagt om inkomende verbindingen voor node.
+Voor het eerste openen: rechtermuisknop > Open (Mac blokkeert gedownloade scripts), of `chmod +x *.command` in Terminal.

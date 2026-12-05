@@ -1,0 +1,7 @@
+node_modules
+poc-ipad/certs/
+poc-ipad/data/
+poc-ipad/.test-*/
+*.pem
+*.key
+rootCA*

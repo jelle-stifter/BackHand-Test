@@ -22,3 +22,7 @@ Nieuwe versie
 Problemen
 - "Kan niet starten op poort 4173": de app staat al open in een ander zwart venster.
 - Blijft het wit? Druk op Ctrl+Shift+R.
+
+Tweede scherm (iPad/Pi)
+=======================
+Zie KLANT-OPZET.md. Eenmalig: setup-klant.ps1. Daarna elke keer: Start-alles.bat.

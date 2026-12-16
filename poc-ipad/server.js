@@ -46,6 +46,8 @@ function cleanDetails(d) {
   const out = {}
   if (POSITIONS.includes(d.position)) out.position = d.position
   if (Number.isInteger(d.corner) && d.corner >= 0 && d.corner <= 8) out.corner = d.corner
+  if (d.missCell === null) out.missCell = null
+  else if (Number.isInteger(d.missCell) && d.missCell >= 0 && d.missCell <= 15) out.missCell = d.missCell
   if (ATTACK_TYPES.includes(d.attackType)) out.attackType = d.attackType
   if (d.assist === 'none') out.assist = 'none'
   else if (Number.isInteger(d.assist) && d.assist >= 1 && d.assist <= 99) out.assist = d.assist

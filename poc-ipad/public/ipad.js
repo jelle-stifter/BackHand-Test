@@ -4,6 +4,16 @@
     ['LH', 'Links hoek'], ['LO', 'Links opbouw'], ['M', 'Midden'], ['RO', 'Rechts opbouw'], ['RH', 'Rechts hoek'],
     ['C', 'Cirkel'], ['CC', '2e cirkel'], ['BR', 'Break'], ['P', '7 meter'],
   ]
+  // Ring om het doel voor missers (5x5 met het doel in het midden); zelfde vakken en namen als in de Backhand-app (lib/shots.ts).
+  var MISS_NAMES = ['over, hoek links', 'over, links', 'over, midden', 'over, rechts', 'over, hoek rechts',
+    'naast links, boven', 'naast rechts, boven', 'naast links, midden', 'naast rechts, midden', 'naast links, onder', 'naast rechts, onder',
+    'onder, hoek links', 'onder, links', 'onder, midden', 'onder, rechts', 'onder, hoek rechts']
+  function missPos(i) {
+    var ring = []
+    for (var r = 0; r < 5; r++) for (var c = 0; c < 5; c++) if (r === 0 || r === 4 || c === 0 || c === 4) ring.push({ row: r, col: c })
+    return ring[i]
+  }
+  var isMissShot = function (g) { return /niet op doel/i.test((g && g.label) || '') }
   var CORNERS = ['Links boven', 'Midden boven', 'Rechts boven', 'Links midden', 'Midden', 'Rechts midden', 'Links onder', 'Midden onder', 'Rechts onder']
   var ATTACKS = [['positie', 'Positieaanval'], ['tegenaanval', 'Tegenaanval'], ['snelle', 'Snelle aanval'], ['overtal', 'Overtal'], ['ondertal', 'Ondertal']]
 
@@ -105,6 +115,48 @@
     return wrap
   }
 
+  // Het doel met de ring eromheen. Vakken buiten het doel zijn alleen aan te tikken bij een misser (zelfde regel als in de app).
+  function ringDiagram(canMiss) {
+    var wrap = Poc.el('div', { class: 'goalwrap ringwrap' })
+    var box = Poc.el('div', { class: 'ringbox' })
+    var grid = Poc.el('div', { class: 'ring', role: 'group', 'aria-label': 'Doel en ruimte eromheen, gezien vanuit de schutter' })
+    var hint = Poc.el('p', { class: 'goalhint muted' })
+    var cells = []
+    function sync() {
+      cells.forEach(function (c) { c.b.setAttribute('aria-pressed', String(c.miss ? form.missCell === c.i : form.corner === c.i)) })
+      hint.textContent = form.corner !== undefined ? 'Gekozen: ' + CORNERS[form.corner].toLowerCase()
+        : form.missCell !== undefined ? 'Misser: ' + MISS_NAMES[form.missCell]
+        : canMiss ? 'Tik waar de bal heen ging; bij een misser ook buiten het doel (gezien vanuit de schutter)'
+        : 'Tik waar de bal het doel in ging (gezien vanuit de schutter). Buiten het doel kan alleen bij een misser.'
+      if (form.redraw) form.redraw()
+    }
+    var list = []
+    for (var i = 0; i < 9; i++) list.push({ miss: false, i: i, row: Math.floor(i / 3) + 1, col: (i % 3) + 1 })
+    for (var j = 0; j < 16; j++) { var p = missPos(j); list.push({ miss: true, i: j, row: p.row, col: p.col }) }
+    list.sort(function (a, b) { return a.row * 5 + a.col - (b.row * 5 + b.col) })
+    list.forEach(function (c) {
+      var name = c.miss ? 'Naast het doel: ' + MISS_NAMES[c.i] : CORNERS[c.i]
+      var b = Poc.el('button', { class: 'cell ' + (c.miss ? 'misscell' : 'goalcell'), type: 'button', 'aria-label': name, 'aria-pressed': 'false' })
+      b.appendChild(Poc.el('span', { class: 'dot', 'aria-hidden': 'true' }, '\u25CF'))
+      if (c.miss && !canMiss) b.disabled = true
+      b.addEventListener('click', function () {
+        var on = c.miss ? form.missCell === c.i : form.corner === c.i
+        // Een bal eindigt in het doel of ernaast, nooit allebei.
+        if (c.miss) { form.missCell = on ? undefined : c.i; form.corner = undefined }
+        else { form.corner = on ? undefined : c.i; form.missCell = undefined }
+        sync()
+      })
+      cells.push({ b: b, miss: c.miss, i: c.i })
+      grid.appendChild(b)
+    })
+    box.appendChild(grid)
+    box.appendChild(Poc.el('div', { class: 'ringframe', 'aria-hidden': 'true' }))
+    wrap.appendChild(box)
+    wrap.appendChild(hint)
+    sync()
+    return wrap
+  }
+
   // ---- Schotkaart zoals in het rapport (Bewerk): halve veld met Schietpositie, Stuit, Baltraject + doelschema + notitie ----
   var NS = 'http://www.w3.org/2000/svg'
   var W = 40, H = 20 // halve veld in meters; doel bovenaan (zelfde frame als de app: x=1 is de doellijn)
@@ -117,6 +169,7 @@
   function area(r) {
     return 'M' + W + ' ' + (8.5 - r) + 'A' + r + ' ' + r + ' 0 0 0 ' + (W - r) + ' 8.5L' + (W - r) + ' 11.5A' + r + ' ' + r + ' 0 0 0 ' + W + ' ' + (11.5 + r)
   }
+  function missEnd(cell) { return { x: 1, y: (8 + missPos(cell).col) / 20 } }
   function cellEnd(cell) { return { x: 1, y: GOAL_Y0 + (((cell % 3) + 0.5) / 3) * GOAL_W } }
   function pts(list) { return list.map(function (p) { return p.x * W + ',' + p.y * H }).join(' ') }
 
@@ -172,7 +225,7 @@
 
     function redraw() {
       while (dyn.firstChild) dyn.removeChild(dyn.firstChild)
-      var end = form.corner !== undefined ? cellEnd(form.corner) : null
+      var end = form.corner !== undefined ? cellEnd(form.corner) : form.missCell !== undefined ? missEnd(form.missCell) : null
       var route = [form.shooter, form.bounce, end].filter(Boolean)
       if (route.length > 1) dyn.appendChild(svgEl('polyline', { points: pts(route), fill: 'none', stroke: '#111827', 'stroke-width': '0.25', 'stroke-linejoin': 'round' }))
       if (form.path && form.path.length > 1) dyn.appendChild(svgEl('polyline', { points: pts(form.path), fill: 'none', stroke: '#6b7280', 'stroke-width': '0.3', 'stroke-dasharray': '0.5 0.4', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }))
@@ -217,7 +270,7 @@
     left.appendChild(wisRow)
 
     right.appendChild(Poc.el('h2', null, 'Doel (vanuit de schutter)'))
-    right.appendChild(goalDiagram())
+    right.appendChild(ringDiagram(isMissShot(g)))
     right.appendChild(Poc.el('h2', null, 'Notitie bij deze actie'))
     var note = Poc.el('textarea', { rows: '2', class: 'note', 'aria-label': 'Notitie bij deze actie', maxlength: '500' })
     note.value = form.note || ''
@@ -230,7 +283,7 @@
     var save = Poc.el('button', { class: 'btn primary big', type: 'button' }, 'Opslaan')
     var later = Poc.el('button', { class: 'btn secondary big', type: 'button' }, 'Later invullen')
     save.addEventListener('click', function () {
-      var anything = form.corner !== undefined || form.shooter || form.bounce || (form.path && form.path.length > 1) || (form.note || '').trim()
+      var anything = form.corner !== undefined || form.missCell !== undefined || form.shooter || form.bounce || (form.path && form.path.length > 1) || (form.note || '').trim()
       if (!anything) { err.textContent = 'Vul minstens \u00e9\u00e9n onderdeel in, of kies Later invullen.'; return }
       finish(g.id, 'saved')
     })
@@ -250,7 +303,7 @@
   function buildForm(g) {
     shownAt = Date.now()
     var d = drafts[g.id] || effData(g) || {}
-    form = { position: d.position, corner: d.corner, attackType: d.attackType, assist: d.assist,
+    form = { position: d.position, corner: d.corner, missCell: d.missCell, attackType: d.attackType, assist: d.assist,
              shooter: d.shooter, bounce: d.bounce, path: d.path || [], note: d.note || '' }
     formArea.classList.remove('shotcard')
     formArea.textContent = ''
@@ -334,6 +387,7 @@
     var data = {}
     ;['position', 'corner', 'attackType', 'assist'].forEach(function (k) { if (form[k] !== undefined) data[k] = form[k] })
     if (goals[id] && goals[id].kind === 'doel') {
+      data.missCell = form.missCell !== undefined ? form.missCell : null
       data.shooter = form.shooter || null
       data.bounce = form.bounce || null
       data.path = form.path && form.path.length > 1 ? thin(form.path, 300) : null

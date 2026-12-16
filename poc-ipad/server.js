@@ -31,6 +31,7 @@ const FILES = {
   '/style.css': ['style.css', 'text/css; charset=utf-8'],
 }
 
+const LOOPBACK = ['127.0.0.1', '::1', '::ffff:127.0.0.1']
 const ID_RE = /^[a-z0-9-]{8,64}$/
 
 const num3 = (n) => Math.round(n * 1000) / 1000
@@ -62,10 +63,19 @@ function cleanDetails(d) {
   return out
 }
 
+// Een kromme aanvraag (bv. "//") mag de server niet laten crashen.
+function parseUrl(raw) {
+  try {
+    return new URL(raw, 'http://x')
+  } catch {
+    return new URL('http://x/ongeldig')
+  }
+}
+
 export function startServer({ port = PORT, host = HOST, dataDir = DATA_DIR, cert = CERT, key = KEY, plainHttp = TEST_HTTP, httpPort } = {}) {
   const store = openStore(dataDir)
   const handler = (req, res) => {
-    const url = new URL(req.url, 'http://x')
+    const url = parseUrl(req.url)
     const entry = Object.hasOwn(FILES, url.pathname) ? FILES[url.pathname] : null
     if (req.method !== 'GET' || !entry) {
       res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' })
@@ -89,9 +99,14 @@ export function startServer({ port = PORT, host = HOST, dataDir = DATA_DIR, cert
   const wss = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 })
   const attach = (srv) =>
     srv.on('upgrade', (req, socket, head) => {
-      const url = new URL(req.url, 'http://x')
+      const url = parseUrl(req.url)
       const role = url.searchParams.get('role')
       if (url.pathname !== '/ws' || (role !== 'laptop' && role !== 'ipad')) {
+        socket.destroy()
+        return
+      }
+      // Alleen de laptop zelf mag doelpunten insturen; vanaf het netwerk kan niemand nepmeldingen sturen.
+      if (role === 'laptop' && !LOOPBACK.includes(req.socket.remoteAddress)) {
         socket.destroy()
         return
       }
@@ -137,7 +152,7 @@ export function startServer({ port = PORT, host = HOST, dataDir = DATA_DIR, cert
 
       if (m.t === 'goal' && ws.role === 'laptop') {
         const number = Number(m.number)
-        if (!Number.isInteger(number) || number < 1 || number > 99) return send(ws, { t: 'nack', id: m.id })
+        if (!Number.isInteger(number) || number < (m.kind === 'doel' ? 0 : 1) || number > 99) return send(ws, { t: 'nack', id: m.id })
         const ts = Number.isFinite(m.ts) && Math.abs(m.ts - Date.now()) < 7 * 24 * 3600e3 ? m.ts : Date.now()
         const kind = m.kind === 'doel' ? 'doel' : undefined
         const init = kind && m.init && cleanPoint(m.init.shooter) ? { shooter: cleanPoint(m.init.shooter) } : undefined

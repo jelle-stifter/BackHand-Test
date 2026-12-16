@@ -15,9 +15,16 @@ Je gegevens
 - Maak af en toe een back-up (knop op het Overzicht).
 
 Nieuwe versie
-1. Haal de nieuwste versie op (git pull, of opnieuw downloaden).
+1. Haal de nieuwste versie op: open een terminal in deze map en typ "git pull"
+   (of download de map opnieuw als zip van GitHub).
 2. Start de app en ververs twee keer met Ctrl+Shift+R. De eerste keer toont de
    browser nog de oude versie.
+
+Nieuw (16-12-2026)
+- Rapport: knop "Schotbeelden per speler (PDF)": A4 staand, een pagina per soort schot (veld, penalty,
+  break, SMU) met per speler het schotbeeld. Kies in het printvenster "Opslaan als PDF".
+- Voorblad van het rapport: Stop% en "Fouten last (pass- en technische fouten)" in de vergelijking.
+- Betere controles na veel testrondes (donkere modus, invoer, tweede scherm).
 
 Problemen
 - "Kan niet starten op poort 4173": de app staat al open in een ander zwart venster.

@@ -13,7 +13,7 @@
     for (var r = 0; r < 5; r++) for (var c = 0; c < 5; c++) if (r === 0 || r === 4 || c === 0 || c === 4) ring.push({ row: r, col: c })
     return ring[i]
   }
-  var isMissShot = function (g) { return /niet op doel/i.test((g && g.label) || '') }
+  var isMissShot = function (g) { return /niet op doel|^miss/i.test((g && g.label) || '') }
   var CORNERS = ['Links boven', 'Midden boven', 'Rechts boven', 'Links midden', 'Midden', 'Rechts midden', 'Links onder', 'Midden onder', 'Rechts onder']
   var ATTACKS = [['positie', 'Positieaanval'], ['tegenaanval', 'Tegenaanval'], ['snelle', 'Snelle aanval'], ['overtal', 'Overtal'], ['ondertal', 'Ondertal']]
 
